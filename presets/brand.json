@@ -1,0 +1,27 @@
+{
+  "_about": "Template for a client brand. Copy this file to presets/<client>.json, replace every BRAND_* placeholder with the client's hex codes and the font with one installed on the machine.",
+  "_colors_needed": "accent = highlight + Big/Warn boxes + progress bar; box_bg/box_text = Box callouts; stamp_bg = Stamp callouts",
+  "cut": { "enabled": true, "silence_threshold": 0.3, "padding": 0.08, "tail": 0.6 },
+  "zoom": { "enabled": true, "scale": 1.1, "face_y": 0.30, "pattern": "alternate" },
+  "captions": {
+    "enabled": true, "font": "Inter Display Black", "size": 50,
+    "color": "#FFFFFF", "highlight": "BRAND_ACCENT", "outline_color": "#000000",
+    "outline": 5, "shadow": 2, "words_per_chunk": 3, "uppercase": true, "margin_v": 440,
+    "_replace": "highlight -> brand accent hex"
+  },
+  "theme": {
+    "font": "Inter Display Black",
+    "accent": "BRAND_ACCENT",
+    "box_bg": "BRAND_LIGHT",
+    "box_text": "BRAND_DARK",
+    "num_color": "#FFFFFF",
+    "stamp_bg": "BRAND_ALERT",
+    "stamp_text": "#FFFFFF",
+    "check": "#4AB539",
+    "cross": "#FF3C3C",
+    "_replace": "accent, box_bg, box_text, stamp_bg -> brand hex codes (keep contrast: dark text on light boxes)"
+  },
+  "progress_bar": { "enabled": true, "color": "BRAND_ACCENT", "height": 10 },
+  "sfx": { "enabled": true, "volumes": { "whoosh": 0.15, "pop": 0.3, "ding": 0.18, "thump": 0.4 } },
+  "music": { "enabled": false, "file": "assets/music/brand-track.mp3", "volume": 0.07, "duck": true }
+}

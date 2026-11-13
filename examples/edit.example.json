@@ -1,0 +1,57 @@
+{
+  "_about": "Example edit config for a ~30s selfie talking-head ad that promotes a free workshop. It follows the structure that worked on a real ad: hook -> topic -> numbers -> objections removed -> proof -> offer -> the catch -> explanation -> price anchor -> CTA. The text is generic. It pairs with examples/words.example.json; run python scripts/selftest.py to render it on a synthetic clip.",
+  "_script": "This Friday at 6PM I'm hosting a free workshop on how to grow a small business with AI. Most people lose 5 to 10 to even 20 hours a week on admin, without knowing it and without a plan. One of our members booked three new clients within two weeks. And in that workshop I'm giving you my full playbook for free. But there is a catch. Our software partner covers the cost, so the only thing you pay for is the tools, about the price of a coffee. Save your seat with the link below.",
+
+  "preset": "punchy-ad",
+  "input": "inbox/acme_free-workshop_raw.mov",
+  "output": "outbox/acme_free-workshop_v1.mp4",
+  "words": "words.json",
+
+  "fixes": {
+    "_note": "replace: fix a word everywhere (keys match case-insensitively, punctuation ignored). drop: hide words from captions. by_index: fix one exact word, using the index from `render.py edit.json --words`. An empty string hides the word.",
+    "replace": { "ai": "AI" },
+    "drop": ["um", "uh"],
+    "by_index": {}
+  },
+
+  "cut": {
+    "_note": "remove: cut out a bad take or a sentence. Words or raw-footage seconds.",
+    "remove": []
+  },
+
+  "callouts": [
+    { "_moment": "hook", "text": "FREE WORKSHOP", "style": "Big", "at": 0.05, "until_word": "grow", "y": 215, "rotate": -3, "volume": 0.22 },
+    { "_moment": "hook detail", "text": "FRIDAY · 6PM", "style": "Box", "at": 0.45, "until_word": "grow", "y": 305, "volume": 0.3 },
+    { "_moment": "topic", "text": "SMALL BUSINESS + AI", "at_word": "grow", "until_word": "most" },
+
+    { "_moment": "numbers", "text": "5 HRS", "style": "Num", "at_word": "5", "until_word": "10" },
+    { "text": "10 HRS", "style": "Num", "at_word": "10", "until_word": "20" },
+    { "text": "20 HRS", "style": "NumY", "at_word": "20", "until_word": "without", "rotate": -4 },
+    { "text": "A WEEK ON ADMIN", "at_word": "20", "offset": 0.15, "until_word": "without", "y": 345, "sfx": "none" },
+
+    { "_moment": "objections", "text": "✕ NO IDEA WHERE", "at_word": "without", "until_word": "without", "until_occurrence": 2 },
+    { "text": "✕ NO PLAN", "at_word": "without", "occurrence": 2, "until_word": "one" },
+
+    { "_moment": "proof", "text": "✓ 3 CLIENTS IN 2 WEEKS", "at_word": "members", "until_word": "weeks", "until_edge": "end" },
+
+    { "_moment": "offer", "text": "FREE", "style": "Stamp", "at_word": "free", "occurrence": 2, "duration": 1.4, "volume": 0.5 },
+    { "_moment": "the catch", "text": "THE CATCH", "style": "Warn", "at_word": "catch", "until_word": "covers", "volume": 0.4 },
+    { "_moment": "explanation", "text": "PARTNER COVERS IT", "at_word": "covers", "until_word": "price" },
+    { "_moment": "price anchor", "text": "= A COFFEE", "at_word": "coffee", "until_word": "save" },
+
+    { "_moment": "CTA", "text": "SAVE YOUR SEAT", "style": "Big", "at_word": "save", "until": "end", "y": 215, "volume": 0.22 },
+    { "text": "LINK BELOW", "at_word": "save", "offset": 0.2, "until": "end", "y": 305, "sfx": "none" }
+  ],
+
+  "sfx": {
+    "_note": "Whoosh on every cut, pop/ding/thump on callouts come from the preset. Add one-off hits here.",
+    "extra": []
+  },
+
+  "music": {
+    "enabled": false,
+    "file": "assets/music/your-licensed-track.mp3",
+    "volume": 0.08,
+    "duck": true
+  }
+}

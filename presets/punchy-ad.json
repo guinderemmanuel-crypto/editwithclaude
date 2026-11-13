@@ -1,0 +1,21 @@
+{
+  "_about": "The style of the reference talking-head ad: tight silence cuts, alternating 1.12x punch-ins, 3-word yellow-highlight captions, motion-graphic callouts in the top band, progress bar and subtle SFX.",
+  "cut": { "enabled": true, "silence_threshold": 0.28, "padding": 0.08, "tail": 0.6 },
+  "zoom": { "enabled": true, "scale": 1.12, "face_y": 0.30, "pattern": "alternate" },
+  "captions": {
+    "enabled": true, "font": "Inter Display Black", "size": 50,
+    "color": "#FFFFFF", "highlight": "#FFD700", "outline_color": "#000000",
+    "outline": 5, "shadow": 2, "words_per_chunk": 3, "uppercase": true, "margin_v": 440
+  },
+  "theme": {
+    "font": "Inter Display Black", "accent": "#FFD700",
+    "box_bg": "#FFFFFF", "box_text": "#000000", "num_color": "#FFFFFF",
+    "stamp_bg": "#E83C4A", "stamp_text": "#FFFFFF", "check": "#4AB539", "cross": "#FF3C3C"
+  },
+  "progress_bar": { "enabled": true, "color": "#FFD700", "height": 10 },
+  "sfx": {
+    "enabled": true, "whoosh_on_cuts": true,
+    "volumes": { "whoosh": 0.18, "pop": 0.35, "ding": 0.2, "thump": 0.45 }
+  },
+  "music": { "enabled": false, "volume": 0.08, "duck": true }
+}

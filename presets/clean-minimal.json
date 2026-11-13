@@ -1,0 +1,14 @@
+{
+  "_about": "Captions only: silence cuts, no zooms, no callouts, no progress bar, no SFX. Sentence-case captions in white with a softer highlight. Good for testimonials, founder talks and organic posts.",
+  "cut": { "enabled": true, "silence_threshold": 0.4, "padding": 0.12, "tail": 0.8 },
+  "zoom": { "enabled": false },
+  "captions": {
+    "enabled": true, "font": "Inter Display Black", "size": 46,
+    "color": "#FFFFFF", "highlight": "#FFFFFF", "outline_color": "#000000",
+    "outline": 4, "shadow": 1, "words_per_chunk": 4, "uppercase": false, "margin_v": 440
+  },
+  "callouts": [],
+  "progress_bar": { "enabled": false },
+  "sfx": { "enabled": false },
+  "music": { "enabled": false }
+}
