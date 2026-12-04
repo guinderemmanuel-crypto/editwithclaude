@@ -103,6 +103,22 @@ Lowercase, `_` between client/project/version, `-` inside names, no spaces.
 
 ---
 
+## Webinars (landscape) → automated webinar
+
+For a recorded **live webinar** that will run as an automated webinar, drop the recording in `inbox/` and type:
+
+```
+edit inbox/blair_webinar-oct27_raw.mp4 as an automated webinar
+```
+
+(or `/edit-webinar`). This is a different mode from reels. The video stays landscape and full size, and it still looks live: no silence cutting, captions or graphics. Claude transcribes it, lists every spot that would give away it's a replay (dates, weekdays, "tonight", chat shout-outs, "can you hear me", live-only deadlines) and the slip-ups, and **waits for your OK**. You can watch a short preview of just the joins, and then it renders `outbox/<job>_v1.mp4`, ready for Vimeo.
+
+It can only **remove** things, not change words. If a date sits in the middle of an important sentence, Claude tells you the options.
+
+Test it: `python scripts/selftest.py --webinar`.
+
+---
+
 ## What's in the repo
 
 ```

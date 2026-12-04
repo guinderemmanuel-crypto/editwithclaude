@@ -3,6 +3,7 @@
 
     python scripts/selftest.py          # fast half-resolution render
     python scripts/selftest.py --full   # full 1080x1920 render
+    python scripts/selftest.py --webinar  # landscape webinar mode (webinar.py)
 
 It builds a 9:16 test-pattern video whose audio is a tone burst per "word" of the
 example script (examples/words.example.json), then renders examples/edit.example.json
@@ -44,11 +45,52 @@ def write_tone_track(words: list[dict], dur: float, path: Path) -> None:
         wf.writeframes(pcm.tobytes())
 
 
+def webinar_selftest(words: list[dict], dur: float, wav: Path) -> None:
+    """Landscape webinar mode: scan, plan, preview and render with two cuts."""
+    job = REPO / "jobs" / "_selftest_webinar"
+    job.mkdir(parents=True, exist_ok=True)
+    (job / "words.json").write_text(json.dumps(words, indent=0), encoding="utf-8")
+    clip = job / "selftest-webinar_raw.mp4"
+    print("Building synthetic 16:9 clip ...")
+    run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+         f"testsrc2=size=1920x1080:rate=30:duration={dur:.2f}", "-i", str(wav),
+         "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac",
+         "-shortest", str(clip)])
+    out = job / "selftest-webinar_v1.mp4"
+    for old in (out, job / "selftest-webinar_v1_joins_preview.mp4"):
+        old.unlink(missing_ok=True)
+    cfg = {"input": str(clip), "output": str(out), "words": "words.json",
+           "cuts": [{"from_word": "This Friday at 6PM", "to_word": "6PM", "why": "date"},
+                    {"from_word": "But there is a catch", "to_word": "catch.", "why": "test cut"}]}
+    (job / "webinar.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+    py, script = sys.executable, str(REPO / "scripts" / "webinar.py")
+    for flag in ("--scan", "--plan", "--preview", None):
+        cmd = [py, script, str(job / "webinar.json")] + ([flag] if flag else [])
+        if subprocess.run(cmd).returncode != 0:
+            die(f"webinar.py {flag or '(render)'} failed (see above)")
+    plan = json.loads((job / "cuts.json").read_text(encoding="utf-8"))
+    from _common import duration_of  # noqa: E402
+    got = duration_of(out)
+    if abs(got - plan["duration"]) > 0.5:
+        die(f"webinar output is {got:.2f}s, expected {plan['duration']:.2f}s")
+    print(f"\nWebinar self-test passed. Open {out} and {out.with_name(out.stem + '_joins.jpg')}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--full", action="store_true", help="full-resolution render instead of draft")
+    ap.add_argument("--webinar", action="store_true", help="test the landscape webinar mode instead")
     args = ap.parse_args()
     need_tool("ffmpeg")
+
+    if args.webinar:
+        words = json.loads((REPO / "examples" / "words.example.json").read_text(encoding="utf-8"))
+        dur = words[-1]["end"] + 1.0
+        tmp = REPO / "jobs" / "_selftest_webinar"
+        tmp.mkdir(parents=True, exist_ok=True)
+        write_tone_track(words, dur, tmp / "tones.wav")
+        webinar_selftest(words, dur, tmp / "tones.wav")
+        return
 
     job = REPO / "jobs" / "_selftest"
     job.mkdir(parents=True, exist_ok=True)

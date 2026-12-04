@@ -11,7 +11,7 @@ Read `CLAUDE.md` first (golden rules). This skill is the order of operations. Th
 ## 0. Intake (1 minute)
 
 - Find the file: `ls inbox/`. If several files are new, ask which one. If the name doesn't follow `client_project_raw.ext`, suggest a name and use it for the job (don't rename the editor's file without asking).
-- `ffprobe` it: resolution, duration, fps, audio present. Flag deviations from the intake checklist in `docs/SOP.md` (not 9:16, under 720 px wide, no audio, longer than 90 s, heavy background noise). Landscape footage still works (it gets center-cropped), but tell the editor.
+- `ffprobe` it: resolution, duration, fps, audio present. Flag deviations from the intake checklist in `docs/SOP.md` (not 9:16, under 720 px wide, no audio, longer than 90 s, heavy background noise). Landscape footage still works (it gets center-cropped), but tell the editor. If it's a long recorded **webinar** meant to stay landscape (e.g. for an automated webinar), stop and use the `webinar-edit` skill instead.
 - Ask only what you can't infer: the **goal** (paid ad or organic), the **preset** (default `punchy-ad`), and the **CTA / offer wording** if it's not spoken. If the editor already said it, don't ask.
 - If `python scripts/check_setup.py` hasn't been run on this machine, or something fails, run it.
 

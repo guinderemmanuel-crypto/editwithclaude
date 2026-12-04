@@ -3,11 +3,13 @@
 
     python scripts/transcribe.py inbox/acme_spring-promo_raw.mov
     python scripts/transcribe.py inbox/clip.mov --lang en --model medium --preset punchy-ad
+    python scripts/transcribe.py inbox/blair_webinar-oct27_raw.mp4 --webinar   # landscape webinar job
 
 Writes to jobs/<name>/ (or --job DIR):
     words.json       [{"word": "Hello", "start": 0.12, "end": 0.40}, ...]
     transcript.txt   readable transcript, one line per phrase, with timestamps
     edit.json        a starter config for render.py (only if it does not exist yet)
+    webinar.json     with --webinar, instead of edit.json: a starter config for webinar.py
 """
 from __future__ import annotations
 
@@ -57,6 +59,8 @@ def main() -> None:
                     help="whisper model: tiny, base, small (default), medium, large-v3")
     ap.add_argument("--preset", default="punchy-ad", help="preset for the starter edit.json")
     ap.add_argument("--prompt", help="optional initial prompt: brand names / jargon to help spelling")
+    ap.add_argument("--webinar", action="store_true",
+                    help="landscape webinar job: write webinar.json (for webinar.py) instead of edit.json")
     args = ap.parse_args()
 
     video = Path(args.video).expanduser().resolve()
@@ -77,17 +81,53 @@ def main() -> None:
     print(f"Loading whisper model '{args.model}' (first run downloads it) ...")
     model = WhisperModel(args.model, device="cpu", compute_type="int8")
     print("Transcribing ...")
-    segments, info = model.transcribe(
-        audio, language=args.lang, word_timestamps=True, vad_filter=False,
-        initial_prompt=args.prompt,
-    )
-    words, lines = [], []
-    for seg in segments:
-        seg_words = [w for w in (seg.words or []) if w.word.strip()]
-        for w in seg_words:
-            words.append({"word": w.word.strip(), "start": round(w.start, 3), "end": round(w.end, 3)})
-        if seg_words:
-            lines.append(f"[{fmt_time(seg.start)}] {seg.text.strip()}")
+    # Long recordings (webinars) are transcribed in ~10-minute windows: whisper's feature
+    # extraction holds the whole input in memory, which fails on a 2-hour file.
+    # Each window overlaps the next by OVERLAP s; words in the overlap are left to the next
+    # window, which restarts right after the last word we kept, so no word is split or doubled.
+    sr, window, overlap = 16000, 600.0, 30.0
+    total = audio.size / sr
+    words, lines, info = [], [], None
+    start = 0.0
+    while start < total - 0.5:
+        end = min(total, start + window + overlap)
+        last = end >= total
+        chunk = audio[int(start * sr):int(end * sr)]
+        segments, chunk_info = model.transcribe(
+            chunk, language=args.lang, word_timestamps=True, vad_filter=False,
+            initial_prompt=args.prompt,
+        )
+        if info is None:
+            info = chunk_info
+            if not args.lang:
+                args.lang = info.language  # keep later windows in the same language
+        limit = end if last else start + window
+        next_start = end
+        for seg in segments:
+            seg_words = [w for w in (seg.words or []) if w.word.strip()]
+            kept = [w for w in seg_words if start + w.start < limit]
+            if not last and len(kept) < len(seg_words):
+                # this segment crosses the window edge: keep its words before the edge,
+                # restart the next window right after them
+                next_start = start + (kept[-1].end if kept else seg_words[0].start)
+                for w in kept:
+                    words.append({"word": w.word.strip(), "start": round(start + w.start, 3),
+                                  "end": round(start + w.end, 3)})
+                if kept:
+                    lines.append(f"[{fmt_time(start + kept[0].start)}] "
+                                 + "".join(w.word for w in kept).strip())
+                break
+            for w in kept:
+                words.append({"word": w.word.strip(), "start": round(start + w.start, 3),
+                              "end": round(start + w.end, 3)})
+            if kept:
+                lines.append(f"[{fmt_time(start + seg.start)}] {seg.text.strip()}")
+        if total > window:
+            print(f"  ... {fmt_time(min(next_start, total))} of {fmt_time(total)}", flush=True)
+        if last:
+            break
+        # never go backwards or stall
+        start = max(next_start, start + 1.0)
     if not words:
         die("no speech was found in the audio.")
 
@@ -96,15 +136,25 @@ def main() -> None:
               f"{len(words)} words | {fmt_time(words[-1]['end'])}\n")
     (job / "transcript.txt").write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
 
+    try:
+        rel_in = video.relative_to(REPO).as_posix()
+    except ValueError:
+        rel_in = str(video)
+    if args.webinar:
+        cfg_file = job / "webinar.json"
+        next_cmd = f"python scripts/webinar.py {cfg_file} --scan"
+        if not cfg_file.exists():
+            starter = {"input": rel_in, "output": f"outbox/{job.name}_v1.mp4", "words": "words.json",
+                       "fixes": {"replace": {}, "drop": [], "by_index": {}}, "cuts": []}
+            cfg_file.write_text(json.dumps(starter, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    else:
+        cfg_file = job / "edit.json"
+        next_cmd = f"python scripts/render.py {cfg_file} --plan"
     edit = job / "edit.json"
-    if not edit.exists():
+    if not args.webinar and not edit.exists():
         preset_file = PRESETS_DIR / f"{args.preset}.json"
         if not preset_file.exists():
             die(f"preset not found: {preset_file}")
-        try:
-            rel_in = video.relative_to(REPO).as_posix()
-        except ValueError:
-            rel_in = str(video)
         starter = {
             "preset": args.preset,
             "input": rel_in,
@@ -118,9 +168,9 @@ def main() -> None:
 
     print(f"\nLanguage: {info.language} ({info.language_probability:.0%})  Words: {len(words)}")
     print(f"Job folder: {job}")
-    print("  words.json, transcript.txt, edit.json")
-    print("Next: review transcript.txt, then edit edit.json and run:")
-    print(f"  python scripts/render.py {job / 'edit.json'} --plan")
+    print(f"  words.json, transcript.txt, {cfg_file.name}")
+    print(f"Next: review transcript.txt, then edit {cfg_file.name} and run:")
+    print(f"  {next_cmd}")
 
 
 if __name__ == "__main__":

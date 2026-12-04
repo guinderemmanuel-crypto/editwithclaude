@@ -29,6 +29,21 @@ inbox/client_project_raw.mov
   → reel-qa checklist → revisions → v2, v3...
 ```
 
+## Webinars (landscape, details in the `webinar-edit` skill)
+
+Recorded live webinars (16:9, long) that will run as automated webinars use a separate script, `scripts/webinar.py`, driven by `jobs/<job>/webinar.json`. It must still **look live**: no silence cutting, captions, zooms, graphics or sound effects, and the source size is kept. It only removes sentences that would be wrong on another day (weekdays, live head counts, "no replay / last time", travel dates) and slip-ups. Hellos, names, small glitches and the Q&A stay, so it still feels human. We can only remove. We never change or fake the speaker's words.
+
+**Standard: a cut never clips a word.** Every cut edge is snapped to the quietest moment in the real audio (`join.snap_to_silence`, on by default). If `--plan` says "no clear pause", move that cut to the previous/next full stop.
+
+```
+python scripts/transcribe.py inbox/client_webinar_raw.mp4 --webinar   # words.json, transcript.txt, webinar.json
+python scripts/webinar.py jobs/client_webinar/webinar.json --scan     # checklist of time-sensitive mentions
+python scripts/webinar.py jobs/client_webinar/webinar.json --plan     # every cut with the text either side
+  → editor OK
+python scripts/webinar.py jobs/client_webinar/webinar.json --preview  # low-res, only the joins
+python scripts/webinar.py jobs/client_webinar/webinar.json            # outbox/client_webinar_v1.mp4 + _joins.jpg
+```
+
 On Windows the Python command may be `py` instead of `python`. Run `python scripts/check_setup.py` whenever something fails at the environment level.
 
 ## Folder map
@@ -40,6 +55,7 @@ On Windows the Python command may be `py` instead of `python`. Run `python scrip
 | `outbox/` | Rendered deliverables `client_project_vN.mp4` and contact sheets (gitignored). |
 | `scripts/transcribe.py` | faster-whisper transcription with word timestamps, auto language or `--lang`. |
 | `scripts/render.py` | The renderer. Flags: `--plan`, `--draft`, `--words`. |
+| `scripts/webinar.py` | Landscape webinar editor (cuts only, looks live). Flags: `--scan`, `--plan`, `--preview`. |
 | `scripts/contact_sheet.py` | Frame grabs in one JPG for visual QA. `--guides` shades the UI zones. |
 | `scripts/make_sfx.py` | Synthesizes `assets/sfx/*.wav` (whoosh, pop, ding, thump). |
 | `scripts/check_setup.py` | Checks ffmpeg/libass, Python packages and fonts, and prints fixes per OS. |
@@ -47,8 +63,9 @@ On Windows the Python command may be `py` instead of `python`. Run `python scrip
 | `presets/` | Style presets: `punchy-ad`, `clean-minimal`, `brand` (template). |
 | `examples/` | `edit.example.json` (an annotated, complete config) + matching `words.example.json`. |
 | `docs/` | `SETUP.md`, `SOP.md`, `STYLE-PRESETS.md` (every config option). |
-| `.claude/skills/` | `reel-edit`, `reel-captions`, `reel-motion-graphics`, `reel-sfx`, `reel-qa`, `reel-ad-compliance`. |
+| `.claude/skills/` | `reel-edit`, `reel-captions`, `reel-motion-graphics`, `reel-sfx`, `reel-qa`, `reel-ad-compliance`, `webinar-edit`. |
 | `.claude/commands/edit-reel.md` | `/edit-reel <file>` starts the workflow. |
+| `.claude/commands/edit-webinar.md` | `/edit-webinar <file>` starts the webinar workflow. |
 
 ## Key facts about the config
 
