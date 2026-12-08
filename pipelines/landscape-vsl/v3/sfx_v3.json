@@ -1,0 +1,122 @@
+[
+ {
+  "t": 24.54,
+  "archivo": "fs528561.ogg",
+  "pico_db": -22,
+  "por": "g3 fin del tachado"
+ },
+ {
+  "t": 45.6,
+  "archivo": "fs528561.ogg",
+  "pico_db": -18,
+  "por": "g5 segmento 1 lleno"
+ },
+ {
+  "t": 47.68,
+  "archivo": "fs528561.ogg",
+  "pico_db": -18,
+  "por": "g5 segmento 2 lleno"
+ },
+ {
+  "t": 49.5,
+  "archivo": "fs528561.ogg",
+  "pico_db": -18,
+  "por": "g5 segmento 3 lleno"
+ },
+ {
+  "t": 51.72,
+  "archivo": "fs528561.ogg",
+  "pico_db": -18,
+  "por": "g5 segmento 4 lleno"
+ },
+ {
+  "t": 54.58,
+  "archivo": "fs528561.ogg",
+  "pico_db": -18,
+  "por": "g5 segmento 5 lleno"
+ },
+ {
+  "t": 57.32,
+  "archivo": "fs528561.ogg",
+  "pico_db": -18,
+  "por": "g5 segmento 6 lleno"
+ },
+ {
+  "t": 59.27,
+  "archivo": "fs528561.ogg",
+  "pico_db": -18,
+  "por": "g5 segmento 7 lleno"
+ },
+ {
+  "t": 62.6,
+  "archivo": "fs528561.ogg",
+  "pico_db": -18,
+  "por": "g5 segmento 8 lleno"
+ },
+ {
+  "t": 70.06,
+  "archivo": "fs527522.ogg",
+  "pico_db": -20,
+  "por": "g6 agregado 1"
+ },
+ {
+  "t": 79.16,
+  "archivo": "fs527522.ogg",
+  "pico_db": -20,
+  "por": "g6 agregado 2"
+ },
+ {
+  "t": 83.48,
+  "archivo": "fs527522.ogg",
+  "pico_db": -20,
+  "por": "g6 agregado 3"
+ },
+ {
+  "t": 88.89,
+  "archivo": "fs527522.ogg",
+  "pico_db": -20,
+  "por": "g6 agregado 4"
+ },
+ {
+  "t": 95.0,
+  "archivo": "fs528561.ogg",
+  "pico_db": -22,
+  "por": "g7 fin del tachado $64.200"
+ },
+ {
+  "t": 94.833,
+  "archivo": "fs527522.ogg",
+  "pico_db": -16,
+  "por": "g7 $28.900 + punch-in"
+ },
+ {
+  "t": 100.867,
+  "archivo": "fs527522.ogg",
+  "pico_db": -16,
+  "por": "g7 $46.900 + punch-in"
+ },
+ {
+  "t": 103.87,
+  "archivo": "fs528561.ogg",
+  "pico_db": -22,
+  "por": "g7 fin del tachado $113.900"
+ },
+ {
+  "t": 109.96,
+  "archivo": "fs528561.ogg",
+  "pico_db": -20,
+  "por": "g8 anillo dibujado"
+ },
+ {
+  "t": 111.4,
+  "archivo": "fs393811.ogg",
+  "pico_db": -24,
+  "por": "g8 flecha"
+ },
+ {
+  "t": 111.55,
+  "archivo": "fs-571513-soft-notifications-bell-ding-d.ogg",
+  "pico_db": -18,
+  "por": "g8 campanita de cierre (mismo momento que la v2)"
+ }
+]

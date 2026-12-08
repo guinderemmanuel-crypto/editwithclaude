@@ -137,3 +137,13 @@ Styles and every setting: [docs/STYLE-PRESETS.md](docs/STYLE-PRESETS.md). The fu
 ## Privacy
 
 Client footage, transcripts and renders stay on your machine: `inbox/`, `jobs/`, `outbox/` and all video/audio files are gitignored. Transcription runs locally with faster-whisper. Claude Code itself sends the conversation (including transcript text Claude reads) to Anthropic to run the model, just like any Claude Code session.
+
+---
+
+## More pipelines, skills and lessons
+
+- `pipelines/`: talking-head ads with a separate voice memo, animated ads (2D and plasticine), and 16:9 landing VSLs. See `pipelines/README.md`.
+- `docs/LESSONS-LEARNED.md`: what clients asked us to change, turned into rules.
+- `docs/MOTION-GRAPHICS-RULES.md`: timing, easing, safe zones, audio levels and export settings.
+- `assets/sfx-cc0/`: soft CC0 sound effects (pop, tick, whoosh, click, ding).
+- `.claude/skills/`: besides the reel skills, AI generation and creative skills (`creative-architect`, `animar`, `avatar`, `video`, `image`, `ugc`, `producto`, `direccion-de-arte`, `clonar-anuncio`, `proveedores`, `estudio-desarmar-reel`, `creative-winning-variables`, `ad-creative`, `ads-creative`). They read a `marca.json` that each project provides.
